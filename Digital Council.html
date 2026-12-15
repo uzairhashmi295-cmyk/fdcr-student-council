@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link id="site-favicon" rel="icon" type="image/png" href="fdcr-logo.png" />
+  <title>Student Council Duty & Attendance | FDCR</title>
+  <style>
+    :root {
+      --navy: #0b2545;
+      --navy-dark: #06162b;
+      --gold: #d4af37;
+      --gold-light: #f3e2a3;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #16202a;
+      --muted: #5c6b7a;
+      --border: #dce3ec;
+      --success: #157347;
+      --success-bg: #e8f6ee;
+      --danger: #b02a37;
+      --danger-bg: #fdebec;
+      --warn: #8a5a00;
+      --warn-bg: #fff6e0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #fff;
+      border-bottom: 4px solid var(--gold);
+      padding: 16px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-badge {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: #fff; border: 2px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; flex-shrink: 0; position: relative;
+      color: var(--navy-dark); font-weight: 800; font-size: 0.92rem;
+    }
+    .brand-badge img {
+      width: 100%; height: 100%; object-fit: contain; padding: 4px; display: block;
+    }
+    .brand-badge.fallback-active img { display: none; }
+    .brand-badge .badge-fallback { display: none; }
+    .brand-badge.fallback-active .badge-fallback { display: block; }
+
+    .brand-title { font-size: 1.12rem; font-weight: 700; }
+    .brand-sub { font-size: 0.84rem; color: var(--gold-light); }
+
+    .btn {
+      border: none; border-radius: 8px; padding: 9px 15px;
+      font-size: 0.9rem; font-weight: 600; cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 6px; }
+    .btn-gold { background: var(--gold); color: var(--navy-dark); }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); }
+
+    .container { max-width: 1060px; width: 100%; margin: 22px auto; padding: 0 16px; flex: 1; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px; box-shadow: 0 6px 20px rgba(11, 37, 69, 0.06); margin-bottom: 18px;
+    }
+    .hidden { display: none !important; }
+
+    .house-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px; margin-bottom: 18px;
+    }
+    .house-card {
+      background: #fff; border: 1px solid var(--border); border-top: 4px solid var(--navy);
+      border-radius: 10px; padding: 14px 16px; box-shadow: 0 4px 12px rgba(11, 37, 69, 0.04);
+    }
+    .house-card h3 { font-size: 1rem; color: var(--navy); margin-bottom: 6px; }
+    .house-stats { display: flex; gap: 10px; font-size: 0.82rem; font-weight: 600; flex-wrap: wrap; }
+
+    .section-heading { font-size: 1.12rem; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .section-desc { font-size: 0.88rem; color: var(--muted); margin-bottom: 14px; }
+
+    .filter-bar {
+      display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .field label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: var(--navy); }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid #c6d0dc;
+      border-radius: 8px; font-size: 0.92rem; font-family: inherit;
+    }
+    .field textarea { min-height: 85px; resize: vertical; }
+
+    .table-wrap { overflow-x: auto; }
+    table.duty-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    table.duty-table th, table.duty-table td {
+      border: 1px solid var(--border); padding: 10px 11px; text-align: left; vertical-align: middle;
+    }
+    table.duty-table th { background: var(--navy); color: #fff; font-weight: 600; }
+    table.duty-table tr:nth-child(even) td { background: #fafbfd; }
+
+    .pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 700; text-transform: uppercase;
+    }
+    .pill-present { background: var(--success-bg); color: var(--success); }
+    .pill-absent { background: var(--danger-bg); color: var(--danger); }
+    .pill-pending { background: var(--warn-bg); color: var(--warn); }
+    .pill-open { background: var(--danger-bg); color: var(--danger); }
+    .pill-resolved { background: var(--success-bg); color: var(--success); }
+
+    .alert { padding: 11px 14px; border-radius: 8px; font-size: 0.88rem; margin-top: 12px; }
+    .alert-error { background: var(--danger-bg); color: var(--danger); border: 1px solid #f5c2c7; }
+    .alert-success { background: var(--success-bg); color: var(--success); border: 1px solid #badbcc; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(6, 22, 43, 0.65);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000;
+    }
+    .modal-card {
+      background: #fff; border-radius: 12px; max-width: 800px; width: 100%;
+      max-height: 90vh; overflow-y: auto; padding: 22px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+
+    .admin-tabs { display: flex; gap: 8px; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
+    .tab-btn { padding: 7px 13px; border-radius: 6px; border: 1px solid var(--border); background: #f4f6f9; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .issue-box {
+      border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+      margin-bottom: 10px; background: #f8fafc;
+    }
+
+    footer {
+      text-align: center; padding: 14px; font-size: 0.82rem; color: var(--muted);
+      border-top: 1px solid var(--border); background: #fff;
+    }
+
+    @media print {
+      .no-print, .modal-backdrop, footer, .filter-bar { display: none !important; }
+      body { background: #fff; }
+      .card { border: none; box-shadow: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" id="topbar-logo-badge">
+          <img
+            src="fdcr-logo.png.png"
+            alt="Fazaia Degree College Risalpur Logo"
+            onload="handleLogoLoad(this)"
+            onerror="handleLogoError(this)"
+          />
+          <span class="badge-fallback">FDCR</span>
+        </div>
+        <div>
+          <div class="brand-title">STUDENT COUNCIL DUTY & ATTENDANCE</div>
+          <div class="brand-sub">Jinnah • Iqbal • Minhas House — Fazaia Degree College Risalpur</div>
+        </div>
+      </div>
+      <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-gold" id="open-issue-btn">Report Duty Issue</button>
+        <button type="button" class="btn btn-outline" id="open-admin-btn">Admin Panel</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="house-grid" id="house-summary-grid"></section>
+
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:4px;">
+        <h2 class="section-heading">Assigned Duties & Attendance Roster</h2>
+        <button type="button" class="btn btn-navy btn-sm no-print" onclick="window.print()">Print Roster</button>
+      </div>
+      <p class="section-desc">Prefects and House Captains of Jinnah, Iqbal, and Minhas House can check duties below or click <strong>Report Duty Issue</strong> if there is any problem.</p>
+
+      <div class="filter-bar no-print">
+        <div class="field">
+          <label for="filter-house">House</label>
+          <select id="filter-house">
+            <option value="ALL">All Houses</option>
+            <option value="Jinnah House">Jinnah House</option>
+            <option value="Iqbal House">Iqbal House</option>
+            <option value="Minhas House">Minhas House</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filter-status">Attendance Status</label>
+          <select id="filter-status">
+            <option value="ALL">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Present">Present</option>
+            <option value="Absent">Absent</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filter-date">Date (Optional)</label>
+          <input type="date" id="filter-date" />
+        </div>
+        <button type="button" class="btn btn-navy" id="refresh-duties-btn">Refresh</button>
+      </div>
+
+      <div id="board-feedback"></div>
+
+      <div class="table-wrap">
+        <table class="duty-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>House</th>
+              <th>Name & Role</th>
+              <th>Duty & Venue</th>
+              <th>Time</th>
+              <th>Attendance</th>
+            </tr>
+          </thead>
+          <tbody id="duties-tbody">
+            <tr><td colspan="6" style="text-align:center; color:var(--muted);">Loading duties...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop hidden" id="issue-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="section-heading" style="margin:0;">Report a Duty Issue</h3>
+        <button type="button" class="btn" id="close-issue-btn" style="background:#e9ecef;">✕</button>
+      </div>
+      <p class="section-desc">Having a clash, leave request, or issue with an assigned duty? Submit it directly to the Student Council Admin.</p>
+
+      <form id="issue-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="iss-house">House</label>
+            <select id="iss-house" required>
+              <option value="Jinnah House">Jinnah House</option>
+              <option value="Iqbal House">Iqbal House</option>
+              <option value="Minhas House">Minhas House</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="iss-role">Role</label>
+            <select id="iss-role" required>
+              <option value="Prefect">Prefect</option>
+              <option value="House Captain">House Captain</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="iss-name">Your Full Name</label>
+            <input type="text" id="iss-name" placeholder="Enter your name" required />
+          </div>
+          <div class="field">
+            <label for="iss-duty">Related Duty (Optional)</label>
+            <select id="iss-duty">
+              <option value="">-- General / Any Duty --</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label for="iss-type">Issue Type</label>
+          <select id="iss-type">
+            <option value="Schedule / Class Clash">Schedule / Class Clash</option>
+            <option value="Absence / Leave Request">Absence / Leave Request</option>
+            <option value="Duty Swap / Relocation">Duty Swap / Relocation</option>
+            <option value="Other Duty Issue">Other Duty Issue</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:14px;">
+          <label for="iss-message">Explain Your Issue</label>
+          <textarea id="iss-message" placeholder="Write clearly what issue you are facing with this duty..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-gold" id="submit-issue-btn">Send Issue to Admin</button>
+      </form>
+      <div id="issue-feedback"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="admin-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="section-heading" style="margin:0;">Council Admin Control</h3>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn btn-sm hidden" id="lock-admin-btn" style="background:#e9ecef;">Lock</button>
+          <button type="button" class="btn" id="close-admin-btn" style="background:#e9ecef;">✕</button>
+        </div>
+      </div>
+
+      <div id="admin-gate">
+        <form id="admin-unlock-form">
+          <div class="field" style="margin-bottom:12px;">
+            <label for="admin-passkey">Admin Passkey</label>
+            <input type="password" id="admin-passkey" placeholder="Enter admin passkey" required autocomplete="off" />
+          </div>
+          <button type="submit" class="btn btn-navy" id="unlock-admin-btn">Unlock Admin</button>
+        </form>
+      </div>
+
+      <div id="admin-panel" class="hidden">
+        <div class="admin-tabs">
+          <button type="button" class="tab-btn active" data-atab="assign">Assign Duty</button>
+          <button type="button" class="tab-btn" data-atab="attendance">Mark Present / Absent</button>
+          <button type="button" class="tab-btn" data-atab="issues">Reported Issues</button>
+        </div>
+
+        <div id="atab-assign">
+          <form id="assign-duty-form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="adm-house">House</label>
+                <select id="adm-house" required>
+                  <option value="Jinnah House">Jinnah House</option>
+                  <option value="Iqbal House">Iqbal House</option>
+                  <option value="Minhas House">Minhas House</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="adm-role">Role</label>
+                <select id="adm-role" required>
+                  <option value="Prefect">Prefect</option>
+                  <option value="House Captain">House Captain</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="adm-name">Prefect / Captain Name</label>
+                <input type="text" id="adm-name" placeholder="Enter member name" required />
+              </div>
+              <div class="field">
+                <label for="adm-duty">Duty Assigned</label>
+                <input type="text" id="adm-duty" placeholder="e.g. Assembly Line Discipline" required />
+              </div>
+              <div class="field">
+                <label for="adm-location">Location / Area</label>
+                <input type="text" id="adm-location" value="Main Ground / Assembly" />
+              </div>
+              <div class="field">
+                <label for="adm-date">Date</label>
+                <input type="date" id="adm-date" required />
+              </div>
+              <div class="field">
+                <label for="adm-time">Time / Session</label>
+                <input type="text" id="adm-time" value="Morning Assembly" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-gold" id="assign-submit-btn">Assign Duty</button>
+          </form>
+        </div>
+
+        <div id="atab-attendance" class="hidden">
+          <p class="section-desc">Tap <strong>Present</strong> or <strong>Absent</strong> for each assigned duty.</p>
+          <div class="table-wrap">
+            <table class="duty-table">
+              <thead>
+                <tr>
+                  <th>Date & House</th>
+                  <th>Name & Role</th>
+                  <th>Duty</th>
+                  <th>Status</th>
+                  <th>Mark</th>
+                </tr>
+              </thead>
+              <tbody id="admin-att-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="atab-issues" class="hidden">
+          <p class="section-desc">Duty issues submitted by Prefects and House Captains.</p>
+          <div id="admin-issues-list">Loading issues...</div>
+        </div>
+      </div>
+
+      <div id="admin-feedback"></div>
+    </div>
+  </div>
+
+  <footer>
+    Fazaia Degree College Risalpur — Student Council Duty & Attendance System
+  </footer>
+
+  <script>
+    const SUPABASE_URL = "https://qzdzzltcngjiuhblmuzs.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_G4H7burg7Goibept8gxEBQ_GHRuh6I2";
+
+    let adminKey = "";
+    let cachedDuties = [];
+
+    function handleLogoLoad(img) {
+      const badge = document.getElementById("topbar-logo-badge");
+      if (badge) badge.classList.remove("fallback-active");
+      const fav = document.getElementById("site-favicon");
+      if (fav && img && img.currentSrc) fav.href = img.currentSrc;
+    }
+
+    function handleLogoError() {
+      const badge = document.getElementById("topbar-logo-badge");
+      if (badge) badge.classList.add("fallback-active");
+    }
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    async function rpc(fn, params = {}) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+        },
+        body: JSON.stringify(params)
+      });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+
+    function statusPill(st) {
+      if (st === "Present") return `<span class="pill pill-present">Present</span>`;
+      if (st === "Absent") return `<span class="pill pill-absent">Absent</span>`;
+      return `<span class="pill pill-pending">Pending</span>`;
+    }
+
+    function renderHouseCards(allDuties) {
+      const houses = ["Jinnah House", "Iqbal House", "Minhas House"];
+      document.getElementById("house-summary-grid").innerHTML = houses.map(h => {
+        const list = allDuties.filter(d => d.house_name === h);
+        const present = list.filter(d => d.attendance_status === "Present").length;
+        const absent = list.filter(d => d.attendance_status === "Absent").length;
+        const pending = list.filter(d => d.attendance_status === "Pending").length;
+        return `
+          <div class="house-card">
+            <h3>${h}</h3>
+            <div class="house-stats">
+              <span style="color:var(--success);">Present: ${present}</span>
+              <span style="color:var(--danger);">Absent: ${absent}</span>
+              <span style="color:var(--warn);">Pending: ${pending}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function populateDutySelect() {
+      const sel = document.getElementById("iss-duty");
+      sel.innerHTML = `<option value="">-- General / Any Duty --</option>` + cachedDuties.map(d =>
+        `<option value="${d.id}">${esc(d.duty_date)} — ${esc(d.house_name)} (${esc(d.member_name)}): ${esc(d.duty_title)}</option>`
+      ).join("");
+    }
+
+    function renderAdminAttendance() {
+      const tbody = document.getElementById("admin-att-tbody");
+      if (!cachedDuties.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">No duties assigned yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = cachedDuties.map(d => `
+        <tr>
+          <td>${esc(d.duty_date)}<br><small>${esc(d.house_name)}</small></td>
+          <td><strong>${esc(d.member_name)}</strong><br><small>${esc(d.role_title)}</small></td>
+          <td>${esc(d.duty_title)}<br><small>${esc(d.duty_location)} (${esc(d.duty_time)})</small></td>
+          <td>${statusPill(d.attendance_status)}</td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-success btn-sm" onclick="markAttendance(${d.id}, 'Present')">Present</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="markAttendance(${d.id}, 'Absent')">Absent</button>
+            <button type="button" class="btn btn-sm" style="background:#e9ecef;" onclick="deleteDuty(${d.id})">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadDuties() {
+      const house = document.getElementById("filter-house").value;
+      const statusFilter = document.getElementById("filter-status").value;
+      const dateVal = document.getElementById("filter-date").value || null;
+      const tbody = document.getElementById("duties-tbody");
+      document.getElementById("board-feedback").innerHTML = "";
+
+      try {
+        const res = await rpc("get_council_duties", { p_house: "ALL", p_date: dateVal });
+        cachedDuties = Array.isArray(res.duties) ? res.duties : [];
+        renderHouseCards(cachedDuties);
+        populateDutySelect();
+
+        const filtered = cachedDuties.filter(d => {
+          const houseOk = house === "ALL" || d.house_name === house;
+          const statusOk = statusFilter === "ALL" || d.attendance_status === statusFilter;
+          return houseOk && statusOk;
+        });
+
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">No duties found for selected filter.</td></tr>`;
+        } else {
+          tbody.innerHTML = filtered.map(d => `
+            <tr>
+              <td>${esc(d.duty_date)}</td>
+              <td>${esc(d.house_name)}</td>
+              <td><strong>${esc(d.member_name)}</strong><br><small style="color:var(--muted);">${esc(d.role_title)}</small></td>
+              <td><strong>${esc(d.duty_title)}</strong><br><small style="color:var(--muted);">${esc(d.duty_location)}</small></td>
+              <td>${esc(d.duty_time)}</td>
+              <td>${statusPill(d.attendance_status)}</td>
+            </tr>
+          `).join("");
+        }
+
+        if (adminKey) renderAdminAttendance();
+      } catch (err) {
+        document.getElementById("board-feedback").innerHTML = `<div class="alert alert-error">Error loading duties: ${esc(err.message)}</div>`;
+      }
+    }
+
+    const issueModal = document.getElementById("issue-modal");
+    document.getElementById("open-issue-btn").addEventListener("click", () => {
+      document.getElementById("issue-feedback").innerHTML = "";
+      populateDutySelect();
+      issueModal.classList.remove("hidden");
+    });
+    document.getElementById("close-issue-btn").addEventListener("click", () => issueModal.classList.add("hidden"));
+
+    document.getElementById("issue-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fb = document.getElementById("issue-feedback");
+      fb.innerHTML = "";
+      const dutyIdRaw = document.getElementById("iss-duty").value;
+
+      try {
+        const res = await rpc("report_duty_issue", {
+          p_duty_id: dutyIdRaw ? Number(dutyIdRaw) : null,
+          p_member_name: document.getElementById("iss-name").value.trim(),
+          p_house_name: document.getElementById("iss-house").value,
+          p_role_title: document.getElementById("iss-role").value,
+          p_issue_type: document.getElementById("iss-type").value,
+          p_issue_message: document.getElementById("iss-message").value.trim()
+        });
+        if (res.status !== "success") {
+          fb.innerHTML = `<div class="alert alert-error">${esc(res.message)}</div>`;
+          return;
+        }
+        fb.innerHTML = `<div class="alert alert-success">${esc(res.message)}</div>`;
+        document.getElementById("issue-form").reset();
+      } catch (err) {
+        fb.innerHTML = `<div class="alert alert-error">${esc(err.message)}</div>`;
+      }
+    });
+
+    const adminModal = document.getElementById("admin-modal");
+    const lockBtn = document.getElementById("lock-admin-btn");
+
+    function lockAdmin() {
+      adminKey = "";
+      document.getElementById("admin-passkey").value = "";
+      document.getElementById("admin-feedback").innerHTML = "";
+      document.getElementById("admin-panel").classList.add("hidden");
+      document.getElementById("admin-gate").classList.remove("hidden");
+      lockBtn.classList.add("hidden");
+    }
+
+    document.getElementById("open-admin-btn").addEventListener("click", () => {
+      lockAdmin();
+      adminModal.classList.remove("hidden");
+      setTimeout(() => document.getElementById("admin-passkey").focus(), 40);
+    });
+
+    lockBtn.addEventListener("click", () => {
+      lockAdmin();
+      setTimeout(() => document.getElementById("admin-passkey").focus(), 40);
+    });
+
+    document.getElementById("close-admin-btn").addEventListener("click", () => {
+      lockAdmin();
+      adminModal.classList.add("hidden");
+    });
+
+    document.getElementById("admin-unlock-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pass = document.getElementById("admin-passkey").value.trim();
+      const fb = document.getElementById("admin-feedback");
+      fb.innerHTML = "";
+
+      try {
+        const check = await rpc("admin_get_issues", { p_passkey: pass });
+        if (check.status !== "success") {
+          fb.innerHTML = `<div class="alert alert-error">${esc(check.message)}</div>`;
+          return;
+        }
+        adminKey = pass;
+        document.getElementById("admin-passkey").value = "";
+        document.getElementById("admin-gate").classList.add("hidden");
+        document.getElementById("admin-panel").classList.remove("hidden");
+        lockBtn.classList.remove("hidden");
+        renderAdminAttendance();
+        renderIssues(check.issues || []);
+      } catch (err) {
+        fb.innerHTML = `<div class="alert alert-error">${esc(err.message)}</div>`;
+      }
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.atab;
+        document.getElementById("atab-assign").classList.toggle("hidden", tab !== "assign");
+        document.getElementById("atab-attendance").classList.toggle("hidden", tab !== "attendance");
+        document.getElementById("atab-issues").classList.toggle("hidden", tab !== "issues");
+
+        if (tab === "issues" && adminKey) {
+          const res = await rpc("admin_get_issues", { p_passkey: adminKey });
+          if (res.status === "success") renderIssues(res.issues || []);
+        }
+      });
+    });
+
+    document.getElementById("assign-duty-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fb = document.getElementById("admin-feedback");
+      fb.innerHTML = "";
+      try {
+        const res = await rpc("admin_assign_duty", {
+          p_passkey: adminKey,
+          p_member_name: document.getElementById("adm-name").value.trim(),
+          p_house_name: document.getElementById("adm-house").value,
+          p_role_title: document.getElementById("adm-role").value,
+          p_duty_title: document.getElementById("adm-duty").value.trim(),
+          p_duty_location: document.getElementById("adm-location").value.trim(),
+          p_duty_date: document.getElementById("adm-date").value,
+          p_duty_time: document.getElementById("adm-time").value.trim()
+        });
+        if (res.status !== "success") {
+          fb.innerHTML = `<div class="alert alert-error">${esc(res.message)}</div>`;
+          return;
+        }
+        fb.innerHTML = `<div class="alert alert-success">${esc(res.message)}</div>`;
+        document.getElementById("adm-name").value = "";
+        document.getElementById("adm-duty").value = "";
+        await loadDuties();
+      } catch (err) {
+        fb.innerHTML = `<div class="alert alert-error">${esc(err.message)}</div>`;
+      }
+    });
+
+    window.markAttendance = async function(dutyId, statusVal) {
+      const fb = document.getElementById("admin-feedback");
+      fb.innerHTML = "";
+      try {
+        const res = await rpc("admin_set_attendance", {
+          p_passkey: adminKey,
+          p_duty_id: dutyId,
+          p_status: statusVal
+        });
+        if (res.status !== "success") {
+          fb.innerHTML = `<div class="alert alert-error">${esc(res.message)}</div>`;
+          return;
+        }
+        fb.innerHTML = `<div class="alert alert-success">${esc(res.message)}</div>`;
+        await loadDuties();
+      } catch (err) {
+        fb.innerHTML = `<div class="alert alert-error">${esc(err.message)}</div>`;
+      }
+    };
+
+    window.deleteDuty = async function(dutyId) {
+      const fb = document.getElementById("admin-feedback");
+      fb.innerHTML = "";
+      try {
+        const res = await rpc("admin_delete_duty", {
+          p_passkey: adminKey,
+          p_duty_id: dutyId
+        });
+        if (res.status !== "success") {
+          fb.innerHTML = `<div class="alert alert-error">${esc(res.message)}</div>`;
+          return;
+        }
+        fb.innerHTML = `<div class="alert alert-success">${esc(res.message)}</div>`;
+        await loadDuties();
+      } catch (err) {
+        fb.innerHTML = `<div class="alert alert-error">${esc(err.message)}</div>`;
+      }
+    };
+
+    function renderIssues(issues) {
+      const wrap = document.getElementById("admin-issues-list");
+      if (!issues.length) {
+        wrap.innerHTML = `<p style="color:var(--muted);">No issues reported yet.</p>`;
+        return;
+      }
+      wrap.innerHTML = issues.map(i => `
+        <div class="issue-box">
+          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <div>
+              <strong>${esc(i.member_name)}</strong> (${esc(i.role_title)} — ${esc(i.house_name)})
+              • <span style="color:var(--navy); font-weight:600;">${esc(i.issue_type)}</span>
+            </div>
+            <div>${i.status === "Resolved" ? `<span class="pill pill-resolved">Resolved</span>` : `<span class="pill pill-open">Open</span>`}</div>
+          </div>
+          <p style="margin-bottom:8px;">${esc(i.issue_message)}</p>
+          ${i.duty_title ? `<div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Duty: ${esc(i.duty_title)} (${esc(i.duty_date || "")})</div>` : ""}
+          <button type="button" class="btn btn-success btn-sm" onclick="setIssueStatus(${i.id}, 'Resolved')">Mark Resolved</button>
+          <button type="button" class="btn btn-sm" style="background:#e9ecef;" onclick="setIssueStatus(${i.id}, 'Open')">Reopen</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="deleteIssue(${i.id})">Delete</button>
+        </div>
+      `).join("");
+    }
+
+    window.setIssueStatus = async function(issueId, st) {
+      const fb = document.getElementById("admin-feedback");
+      fb.innerHTML = "";
+      try {
+        const res = await rpc("admin_update_issue_status", {
+          p_passkey: adminKey,
+          p_issue_id: issueId,
+          p_status: st
+        });
+        if (res.status !== "success") {
+          fb.innerHTML = `<div class="alert alert-error">${esc(res.message)}</div>`;
+          return;
+        }
+        const refreshed = await rpc("admin_get_issues", { p_passkey: adminKey });
+        if (refreshed.status === "success") renderIssues(refreshed.issues || []);
+      } catch (err) {
+        fb.innerHTML = `<div class="alert alert-error">${esc(err.message)}</div>`;
+      }
+    };
+
+    window.deleteIssue = async function(issueId) {
+      const fb = document.getElementById("admin-feedback");
+      fb.innerHTML = "";
+      try {
+        const res = await rpc("admin_delete_issue", {
+          p_passkey: adminKey,
+          p_issue_id: issueId
+        });
+        if (res.status !== "success") {
+          fb.innerHTML = `<div class="alert alert-error">${esc(res.message)}</div>`;
+          return;
+        }
+        fb.innerHTML = `<div class="alert alert-success">${esc(res.message)}</div>`;
+        const refreshed = await rpc("admin_get_issues", { p_passkey: adminKey });
+        if (refreshed.status === "success") renderIssues(refreshed.issues || []);
+      } catch (err) {
+        fb.innerHTML = `<div class="alert alert-error">${esc(err.message)}</div>`;
+      }
+    };
+
+    document.getElementById("adm-date").valueAsDate = new Date();
+    document.getElementById("filter-house").addEventListener("change", loadDuties);
+    document.getElementById("filter-status").addEventListener("change", loadDuties);
+    document.getElementById("filter-date").addEventListener("change", loadDuties);
+    document.getElementById("refresh-duties-btn").addEventListener("click", loadDuties);
+
+    loadDuties();
+  </script>
+</body>
+</html>
