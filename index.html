@@ -93,7 +93,7 @@
     .hidden { display: none !important; }
 
     .house-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 14px; margin-bottom: 18px;
     }
     .house-card {
@@ -177,7 +177,7 @@
       <div class="brand">
         <div class="brand-badge" id="topbar-logo-badge">
           <img
-            src="fdcr-logo.png.png"
+            src="fdcr-logo.png"
             alt="Fazaia Degree College Risalpur Logo"
             onload="handleLogoLoad(this)"
             onerror="handleLogoError(this)"
@@ -186,7 +186,7 @@
         </div>
         <div>
           <div class="brand-title">STUDENT COUNCIL DUTY & ATTENDANCE</div>
-          <div class="brand-sub">Jinnah • Iqbal • Minhas House — Fazaia Degree College Risalpur</div>
+          <div class="brand-sub">Jinnah • Iqbal • Minhas • Fatima • Amna House — Fazaia Degree College Risalpur</div>
         </div>
       </div>
       <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -204,7 +204,7 @@
         <h2 class="section-heading">Assigned Duties & Attendance Roster</h2>
         <button type="button" class="btn btn-navy btn-sm no-print" onclick="window.print()">Print Roster</button>
       </div>
-      <p class="section-desc">Prefects and House Captains of Jinnah, Iqbal, and Minhas House can check duties below or click <strong>Report Duty Issue</strong> if there is any problem.</p>
+      <p class="section-desc">Prefects and House Captains of Jinnah, Iqbal, Minhas, Fatima, and Amna House can check duties below or click <strong>Report Duty Issue</strong> if there is any problem.</p>
 
       <div class="filter-bar no-print">
         <div class="field">
@@ -214,6 +214,8 @@
             <option value="Jinnah House">Jinnah House</option>
             <option value="Iqbal House">Iqbal House</option>
             <option value="Minhas House">Minhas House</option>
+            <option value="Fatima House">Fatima House</option>
+            <option value="Amna House">Amna House</option>
           </select>
         </div>
         <div class="field">
@@ -270,6 +272,8 @@
               <option value="Jinnah House">Jinnah House</option>
               <option value="Iqbal House">Iqbal House</option>
               <option value="Minhas House">Minhas House</option>
+              <option value="Fatima House">Fatima House</option>
+              <option value="Amna House">Amna House</option>
             </select>
           </div>
           <div class="field">
@@ -345,6 +349,8 @@
                   <option value="Jinnah House">Jinnah House</option>
                   <option value="Iqbal House">Iqbal House</option>
                   <option value="Minhas House">Minhas House</option>
+                  <option value="Fatima House">Fatima House</option>
+                  <option value="Amna House">Amna House</option>
                 </select>
               </div>
               <div class="field">
@@ -457,7 +463,7 @@
     }
 
     function renderHouseCards(allDuties) {
-      const houses = ["Jinnah House", "Iqbal House", "Minhas House"];
+      const houses = ["Jinnah House", "Iqbal House", "Minhas House", "Fatima House", "Amna House"];
       document.getElementById("house-summary-grid").innerHTML = houses.map(h => {
         const list = allDuties.filter(d => d.house_name === h);
         const present = list.filter(d => d.attendance_status === "Present").length;
